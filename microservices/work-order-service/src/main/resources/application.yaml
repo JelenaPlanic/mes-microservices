@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: work-order-service
+
+
+server:
+  port: 7002
+
+
+app:
+  product-service:
+    url: http://localhost:7001
