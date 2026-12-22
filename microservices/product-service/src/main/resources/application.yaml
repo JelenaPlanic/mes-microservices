@@ -1,6 +1,10 @@
 spring:
   application:
     name: product-service
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=ProductDb;encrypt=true;trustServerCertificate=true
+    username: product_app
+    password: ${PRODUCT_DB_PASSWORD}   # čita se iz promenljive, ne piše se ovde
 
 server:
   port: 7001

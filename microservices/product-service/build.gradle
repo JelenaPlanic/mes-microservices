@@ -20,8 +20,11 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'   // novo: rad sa bazom
+	runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'                         // novo: drajver za SQL Server
 	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test' // novo: testovi
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
