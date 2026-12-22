@@ -16,7 +16,7 @@ public class ProductClient {
 
     public ProductDto getProduct(int productId){
         return restClient.get()
-                .uri("/product/{id}", productId)
+                .uri("/products/{id}", productId)
                 .retrieve()
                 .body(ProductDto.class);
     }

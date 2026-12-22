@@ -27,6 +27,11 @@ public class ProductEntity {
     public Integer getId(){return id;}
     public String getName(){return name;}
     public int getCycleTimeSeconds() { return cycleTimeSeconds; }
+
+    public void update(String name, int cycleTimeSeconds){
+        this.name = name;
+        this.cycleTimeSeconds = cycleTimeSeconds;
+    }
 }
 
 
