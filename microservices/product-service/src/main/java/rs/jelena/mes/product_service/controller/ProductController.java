@@ -1,6 +1,6 @@
 package rs.jelena.mes.product_service.controller;
 
-import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -32,7 +32,7 @@ public class ProductController {
     }
 
     @PostMapping("/products")
-    public  ResponseEntity<Product> createProduct(@RequestBody ProductRequest request){
+    public  ResponseEntity<Product> createProduct(@Valid @RequestBody ProductRequest request){
         Product created = productService.createProduct(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -42,7 +42,7 @@ public class ProductController {
     }
 
     @PutMapping("/products/{id}")
-    public   ResponseEntity<Product> updateProduct(@PathVariable int id, @RequestBody ProductRequest request){
+    public   ResponseEntity<Product> updateProduct(@PathVariable int id,@Valid @RequestBody ProductRequest request){
         return ResponseEntity.ok( productService.updateProduct(id, request));
     }
 

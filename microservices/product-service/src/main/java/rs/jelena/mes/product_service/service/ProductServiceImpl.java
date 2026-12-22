@@ -1,9 +1,8 @@
 package rs.jelena.mes.product_service.service;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import rs.jelena.mes.product_service.entity.ProductEntity;
+import rs.jelena.mes.product_service.exception.ProductNotFoundException;
 import rs.jelena.mes.product_service.model.Product;
 import rs.jelena.mes.product_service.model.ProductRequest;
 import rs.jelena.mes.product_service.repository.ProductRepository;
@@ -57,8 +56,6 @@ public class ProductServiceImpl implements ProductService {
 
     private ProductEntity findEntity(int productId){
         return productRepository.findById(productId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Proizvod " + productId + " ne postoji."
-                ));
+                .orElseThrow(() -> new ProductNotFoundException(productId));
     }
 }
