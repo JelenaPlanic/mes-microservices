@@ -1,11 +1,17 @@
 spring:
   application:
     name: work-order-service
-
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=WorkOrderDb;encrypt=true;trustServerCertificate=true
+    username: work_order_app
+    password: ${WORK_ORDER_DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
 
 server:
   port: 7002
-
 
 app:
   product-service:

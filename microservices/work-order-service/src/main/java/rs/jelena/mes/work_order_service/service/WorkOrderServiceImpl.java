@@ -2,28 +2,86 @@ package rs.jelena.mes.work_order_service.service;
 
 import org.springframework.stereotype.Service;
 import rs.jelena.mes.work_order_service.client.ProductClient;
+import rs.jelena.mes.work_order_service.entity.WorkOrderEntity;
+import rs.jelena.mes.work_order_service.exception.WorkOrderNotFoundException;
 import rs.jelena.mes.work_order_service.model.ProductDto;
 import rs.jelena.mes.work_order_service.model.WorkOrder;
+import rs.jelena.mes.work_order_service.model.WorkOrderRequest;
+import rs.jelena.mes.work_order_service.repository.WorkOrderRepository;
+
+import java.util.List;
 
 @Service
 public class WorkOrderServiceImpl implements WorkOrderService{
 
     private final ProductClient productClient;
+    private final WorkOrderRepository workOrderRepository;
 
-    public WorkOrderServiceImpl(ProductClient productClient){
+    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository,ProductClient productClient){
+        this.workOrderRepository = workOrderRepository;
         this.productClient = productClient;
     }
     @Override
     public WorkOrder getWorkOrder(int workOrderId) {
-       int productId = 1;
-       int quantity = 100;
+      WorkOrderEntity entity = findEntity(workOrderId);
+      return toWorkOrder(entity, productClient.getProduct(entity.getProductId()));
+    }
 
-        // Sinhroni poziv ka product-service-u
-        ProductDto productDto = productClient.getProduct(productId);
+    @Override
+    public WorkOrder createWorkOrder(WorkOrderRequest request) {
+       ProductDto product = productClient.getProduct(request.productId()); // REST call
+         WorkOrderEntity saved = workOrderRepository.save(new WorkOrderEntity(request.productId(), request.quantity()));
+        return toWorkOrder(saved, product);
+    }
 
-        // Poslovna logika: planirano vreme = količina x vreme ciklusa
-        int plannedTime = quantity * productDto.cycleTimeSeconds();
+    // N+1
+    @Override
+    public List<WorkOrder> getAllWorkOrders() {
+        return workOrderRepository.findAll()
+                .stream()
+                .map(entity -> toWorkOrder(entity, productClient.getProduct(entity.getProductId())) )
+                .toList();
+    }
 
-        return new WorkOrder(workOrderId, productId, productDto.name(), quantity, plannedTime);
+    @Override
+    public WorkOrder startWorkOrder(int workOrderId) {
+        WorkOrderEntity entity = findEntity(workOrderId);
+        ProductDto product = productClient.getProduct(entity.getProductId());
+        entity.start();
+
+        WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
+        return toWorkOrder(entity, product);
+    }
+
+    @Override
+    public WorkOrder completeWorkOrder(int workOrderId) {
+        WorkOrderEntity entity = findEntity(workOrderId);
+        ProductDto product = productClient.getProduct(entity.getProductId());
+        entity.complete();
+
+        WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
+        return toWorkOrder(entity, product);
+    }
+
+    @Override
+    public WorkOrder cancelWorkOrder(int workOrderId) {
+        WorkOrderEntity entity = findEntity(workOrderId);
+        ProductDto product = productClient.getProduct(entity.getProductId());
+        entity.cancel();
+
+        WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
+        return toWorkOrder(entity, product);
+    }
+
+    private  WorkOrder toWorkOrder(WorkOrderEntity entity, ProductDto productDto){
+        int plannedTime = entity.getQuantity() * productDto.cycleTimeSeconds();
+        WorkOrder workOrder = new WorkOrder(entity.getId(), entity.getProductId(), productDto.name(), entity.getQuantity(),
+                plannedTime, entity.getStatus());
+        return workOrder;
+    }
+
+    private WorkOrderEntity findEntity(int workOrderId){
+        return workOrderRepository.findById(workOrderId)
+                .orElseThrow(()-> new WorkOrderNotFoundException(workOrderId));
     }
 }
