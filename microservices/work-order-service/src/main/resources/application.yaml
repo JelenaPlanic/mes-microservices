@@ -5,9 +5,11 @@ spring:
     url: jdbc:sqlserver://localhost:1433;databaseName=WorkOrderDb;encrypt=true;trustServerCertificate=true
     username: work_order_app
     password: ${WORK_ORDER_DB_PASSWORD}
+  flyway:
+    baseline-on-migrate: true
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
 
 server:
