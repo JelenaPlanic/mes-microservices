@@ -5,10 +5,11 @@ spring:
     url: jdbc:sqlserver://localhost:1433;databaseName=ProductDb;encrypt=true;trustServerCertificate=true
     username: product_app
     password: ${PRODUCT_DB_PASSWORD}   # čita se iz promenljive, ne piše se ovde
+  flyway:
+    baseline-on-migrate: true   # postojeću bazu računaj kao verziju 1
   jpa:
     hibernate:
-      ddl-auto: update   # napravi ili dopuni tabele prema entitetima
+      ddl-auto: validate   # samo proveri da li tabele odgovaraju entitetima
     show-sql: true       # ispiši SQL u konzoli
-
 server:
   port: 7001
