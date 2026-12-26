@@ -1,4 +1,4 @@
-package rs.jelena.mes.product_service.service;
+package rs.jelena.mes.product_service;
 
 import rs.jelena.mes.product_service.model.Product;
 import rs.jelena.mes.product_service.model.ProductRequest;

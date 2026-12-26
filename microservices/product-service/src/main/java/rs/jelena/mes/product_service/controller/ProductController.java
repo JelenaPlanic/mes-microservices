@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import rs.jelena.mes.product_service.model.Product;
 import rs.jelena.mes.product_service.model.ProductRequest;
-import rs.jelena.mes.product_service.service.ProductService;
+import rs.jelena.mes.product_service.ProductService;
 
 
 import java.net.URI;

@@ -1,4 +1,4 @@
-package rs.jelena.mes.product_service.service;
+package rs.jelena.mes.product_service;
 
 import org.springframework.stereotype.Service;
 import rs.jelena.mes.product_service.entity.ProductEntity;
