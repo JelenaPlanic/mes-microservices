@@ -36,6 +36,17 @@ services:
     ports:
       - "7001:7001"
 
+  work-order-service:
+    image: mes/work-order-service
+    depends_on:
+      sql-init:
+        condition: service_completed_successfully
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:sqlserver://sqlserver:1433;databaseName=WorkOrderDb;encrypt=true;trustServerCertificate=true
+      WORK_ORDER_DB_PASSWORD: ${WORK_ORDER_DB_PASSWORD}
+      APP_PRODUCT_SERVICE_URL: http://product-service:7001
+    ports:
+      - "7002:7002"
 
 volumes:
   sql-data:
