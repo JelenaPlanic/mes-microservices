@@ -7,7 +7,7 @@ services:
     volumes:
       - sql-data:/var/opt/mssql
     healthcheck:
-      test: [ "CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\"" ]
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -b -Q \"IF EXISTS (SELECT 1 FROM sys.databases WHERE state <> 0 OR collation_name IS NULL) RAISERROR('starting', 16, 1)\""]
       interval: 5s
       retries: 20
 
@@ -23,6 +23,18 @@ services:
     volumes:
       - ./sql/init.sql:/init.sql:ro
     entrypoint: [ "/bin/bash", "-c", "/opt/mssql-tools18/bin/sqlcmd -C -b -S sqlserver -U sa -P \"$$MSSQL_SA_PASSWORD\" -i /init.sql" ]
+
+  product-service:
+    image: mes/product-service
+    depends_on:
+      sql-init:
+          condition: service_completed_successfully
+    environment:
+      SPRING_DATASOURCE_URL:
+        jdbc:sqlserver://sqlserver:1433;databaseName=ProductDb;encrypt=true;trustServerCertificate=true
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+    ports:
+      - "7001:7001"
 
 
 volumes:
