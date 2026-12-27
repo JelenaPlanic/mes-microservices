@@ -24,6 +24,11 @@ services:
       - ./sql/init.sql:/init.sql:ro
     entrypoint: [ "/bin/bash", "-c", "/opt/mssql-tools18/bin/sqlcmd -C -b -S sqlserver -U sa -P \"$$MSSQL_SA_PASSWORD\" -i /init.sql" ]
 
+  discovery-server:
+    image: mes/discovery-server
+    ports:
+      - "8761:8761"
+
   product-service:
     image: mes/product-service
     depends_on:
@@ -33,6 +38,7 @@ services:
       SPRING_DATASOURCE_URL:
         jdbc:sqlserver://sqlserver:1433;databaseName=ProductDb;encrypt=true;trustServerCertificate=true
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
     ports:
       - "7001:7001"
 
@@ -44,7 +50,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:sqlserver://sqlserver:1433;databaseName=WorkOrderDb;encrypt=true;trustServerCertificate=true
       WORK_ORDER_DB_PASSWORD: ${WORK_ORDER_DB_PASSWORD}
-      APP_PRODUCT_SERVICE_URL: http://product-service:7001
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
     ports:
       - "7002:7002"
 
