@@ -17,21 +17,32 @@ repositories {
 	mavenCentral()
 }
 
+ext {
+	set('springCloudVersion', "2025.1.6")
+}
+
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'   // novo: rad sa bazom
-	runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'                         // novo: drajver za SQL Server
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework.boot:spring-boot-starter-flyway'   // migracije baze
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'     // rad sa bazom
+	implementation 'org.springframework.boot:spring-boot-starter-validation'   // validacija
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'       // migracije baze
+	implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'   // prijava u imenik
+	runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'                           // drajver za SQL Server
+	runtimeOnly 'org.flywaydb:flyway-sqlserver'                                // Flyway podrška za SQL Server
 	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test' // novo: testovi
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
 	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
 	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
 	testImplementation 'org.testcontainers:testcontainers-mssqlserver'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-	runtimeOnly 'org.flywaydb:flyway-sqlserver'                            // podrška za SQL Server
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+	}
 }
 
 tasks.named('test') {
