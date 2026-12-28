@@ -31,14 +31,27 @@ services:
 
   gateway:
     image: mes/gateway
+    depends_on:
+      config-server:
+        condition: service_healthy
     environment:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
+      CONFIG_SERVER_URL: http://config-server:8888
     ports:
         - "8080:8080"
+
+  config-server:
+    image: mes/config-server
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/8888"]   # da li je port 8888 otvoren?
+      interval: 5s
+      retries: 20
 
   product-service:
     image: mes/product-service
     depends_on:
+      config-server:
+        condition: service_healthy
       sql-init:
           condition: service_completed_successfully
     environment:
@@ -46,17 +59,20 @@ services:
         jdbc:sqlserver://sqlserver:1433;databaseName=ProductDb;encrypt=true;trustServerCertificate=true
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
-
+      CONFIG_SERVER_URL: http://config-server:8888
 
   work-order-service:
     image: mes/work-order-service
     depends_on:
+      config-server:
+        condition: service_healthy
       sql-init:
         condition: service_completed_successfully
     environment:
       SPRING_DATASOURCE_URL: jdbc:sqlserver://sqlserver:1433;databaseName=WorkOrderDb;encrypt=true;trustServerCertificate=true
       WORK_ORDER_DB_PASSWORD: ${WORK_ORDER_DB_PASSWORD}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
+      CONFIG_SERVER_URL: http://config-server:8888
 
 
 volumes:
