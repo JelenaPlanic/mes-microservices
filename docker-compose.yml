@@ -29,6 +29,13 @@ services:
     ports:
       - "8761:8761"
 
+  gateway:
+    image: mes/gateway
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
+    ports:
+        - "8080:8080"
+
   product-service:
     image: mes/product-service
     depends_on:
@@ -39,8 +46,7 @@ services:
         jdbc:sqlserver://sqlserver:1433;databaseName=ProductDb;encrypt=true;trustServerCertificate=true
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
-    ports:
-      - "7001:7001"
+
 
   work-order-service:
     image: mes/work-order-service
@@ -51,8 +57,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:sqlserver://sqlserver:1433;databaseName=WorkOrderDb;encrypt=true;trustServerCertificate=true
       WORK_ORDER_DB_PASSWORD: ${WORK_ORDER_DB_PASSWORD}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
-    ports:
-      - "7002:7002"
+
 
 volumes:
   sql-data:
