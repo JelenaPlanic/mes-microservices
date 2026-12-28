@@ -37,6 +37,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-flyway'   // migracije baze
 	runtimeOnly 'org.flywaydb:flyway-sqlserver'                            // podrška za SQL Server
 	implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'   // prijava u imenik
+	implementation 'org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j'   // osigurač
 }
 
 dependencyManagement {
