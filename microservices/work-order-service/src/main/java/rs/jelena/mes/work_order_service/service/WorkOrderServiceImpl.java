@@ -7,6 +7,7 @@ import rs.jelena.mes.work_order_service.exception.WorkOrderNotFoundException;
 import rs.jelena.mes.work_order_service.model.ProductDto;
 import rs.jelena.mes.work_order_service.model.WorkOrder;
 import rs.jelena.mes.work_order_service.model.WorkOrderRequest;
+import rs.jelena.mes.work_order_service.repository.ProductCopyRepository;
 import rs.jelena.mes.work_order_service.repository.WorkOrderRepository;
 
 import java.util.List;
@@ -16,15 +17,19 @@ public class WorkOrderServiceImpl implements WorkOrderService{
 
     private final ProductClient productClient;
     private final WorkOrderRepository workOrderRepository;
+    private final ProductCopyRepository productCopyRepository;
 
-    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository,ProductClient productClient){
+    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository,
+                                ProductClient productClient,
+                                ProductCopyRepository productCopyRepository){
         this.workOrderRepository = workOrderRepository;
         this.productClient = productClient;
+        this.productCopyRepository = productCopyRepository;
     }
     @Override
     public WorkOrder getWorkOrder(int workOrderId) {
       WorkOrderEntity entity = findEntity(workOrderId);
-      return toWorkOrder(entity, productClient.getProduct(entity.getProductId()));
+      return toWorkOrder(entity, findProduct(entity.getProductId()));
     }
 
     @Override
@@ -39,14 +44,14 @@ public class WorkOrderServiceImpl implements WorkOrderService{
     public List<WorkOrder> getAllWorkOrders() {
         return workOrderRepository.findAll()
                 .stream()
-                .map(entity -> toWorkOrder(entity, productClient.getProduct(entity.getProductId())) )
+                .map(entity -> toWorkOrder(entity, findProduct(entity.getProductId())) )
                 .toList();
     }
 
     @Override
     public WorkOrder startWorkOrder(int workOrderId) {
         WorkOrderEntity entity = findEntity(workOrderId);
-        ProductDto product = productClient.getProduct(entity.getProductId());
+        ProductDto product = findProduct(entity.getProductId());
         entity.start();
 
         WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
@@ -56,7 +61,7 @@ public class WorkOrderServiceImpl implements WorkOrderService{
     @Override
     public WorkOrder completeWorkOrder(int workOrderId) {
         WorkOrderEntity entity = findEntity(workOrderId);
-        ProductDto product = productClient.getProduct(entity.getProductId());
+        ProductDto product =findProduct(entity.getProductId());
         entity.complete();
 
         WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
@@ -66,7 +71,7 @@ public class WorkOrderServiceImpl implements WorkOrderService{
     @Override
     public WorkOrder cancelWorkOrder(int workOrderId) {
         WorkOrderEntity entity = findEntity(workOrderId);
-        ProductDto product = productClient.getProduct(entity.getProductId());
+        ProductDto product = findProduct(entity.getProductId());
         entity.cancel();
 
         WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
@@ -83,5 +88,12 @@ public class WorkOrderServiceImpl implements WorkOrderService{
     private WorkOrderEntity findEntity(int workOrderId){
         return workOrderRepository.findById(workOrderId)
                 .orElseThrow(()-> new WorkOrderNotFoundException(workOrderId));
+    }
+
+    private ProductDto findProduct(int id){
+        return  productCopyRepository.findById(id)
+                .map(copy -> new ProductDto(copy.getProductId(), copy.getName(),
+                        copy.getCycleTimeSeconds()))
+                .orElseGet(()-> productClient.getProduct(id));
     }
 }
