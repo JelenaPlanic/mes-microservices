@@ -3,6 +3,7 @@ package rs.jelena.mes.product_service;
 import org.springframework.stereotype.Service;
 import rs.jelena.mes.product_service.entity.ProductEntity;
 import rs.jelena.mes.product_service.exception.ProductNotFoundException;
+import rs.jelena.mes.product_service.messaging.ProductEventPublisher;
 import rs.jelena.mes.product_service.model.Product;
 import rs.jelena.mes.product_service.model.ProductRequest;
 import rs.jelena.mes.product_service.repository.ProductRepository;
@@ -13,9 +14,11 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductEventPublisher eventPublisher;
 
-    public ProductServiceImpl(ProductRepository productRepository) {
+    public ProductServiceImpl(ProductRepository productRepository, ProductEventPublisher eventPublisher) {
         this.productRepository = productRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -27,6 +30,7 @@ public class ProductServiceImpl implements ProductService {
     public Product createProduct(ProductRequest request) {
         ProductEntity entity = new ProductEntity(request.name(), request.cycleTimeSeconds());
         ProductEntity saved = productRepository.save(entity); // INSERT
+        eventPublisher.productCreated(saved);
         return toProduct(saved);
     }
 
@@ -42,12 +46,17 @@ public class ProductServiceImpl implements ProductService {
     public Product updateProduct(int productId, ProductRequest request) {
         ProductEntity entity = findEntity(productId);
         entity.update(request.name(), request.cycleTimeSeconds());
-        return toProduct(productRepository.save(entity));
+        //return toProduct(productRepository.save(entity));
+        ProductEntity saved = productRepository.save(entity);
+        eventPublisher.productUpdated(saved);
+        return toProduct(saved);
     }
 
     @Override
     public void deleteProduct(int productId) {
-        productRepository.delete(findEntity(productId));
+        ProductEntity entity = findEntity(productId);
+        productRepository.delete(entity);
+        eventPublisher.productDeleted(entity);
     }
 
     private Product toProduct(ProductEntity entity){
