@@ -26,9 +26,12 @@ services:
 
   rabbitmq:
     image: rabbitmq:4-management
+    hostname: rabbitmq
     ports:
       - "5672:5672"     # ovde servisi šalju i primaju poruke
       - "15672:15672"   # web stranica za nas
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq #pisma ostaju i posle down
     healthcheck:
       test: [ "CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity" ]
       interval: 10s
@@ -63,6 +66,8 @@ services:
     depends_on:
       config-server:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
       sql-init:
           condition: service_completed_successfully
     environment:
@@ -71,11 +76,14 @@ services:
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
       CONFIG_SERVER_URL: http://config-server:8888
+      SPRING_RABBITMQ_HOST: rabbitmq
 
   work-order-service:
     image: mes/work-order-service
     depends_on:
       config-server:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       sql-init:
         condition: service_completed_successfully
@@ -84,7 +92,9 @@ services:
       WORK_ORDER_DB_PASSWORD: ${WORK_ORDER_DB_PASSWORD}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
       CONFIG_SERVER_URL: http://config-server:8888
+      SPRING_RABBITMQ_HOST: rabbitmq
 
 
 volumes:
   sql-data:
+  rabbit-data:
