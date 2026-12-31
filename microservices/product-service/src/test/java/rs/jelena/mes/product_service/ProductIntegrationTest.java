@@ -13,6 +13,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mssqlserver.MSSQLServerContainer;
 import rs.jelena.mes.product_service.entity.ProductEntity;
 import rs.jelena.mes.product_service.repository.ProductRepository;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import rs.jelena.mes.product_service.messaging.ProductEventPublisher;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -30,6 +32,7 @@ class ProductIntegrationTest {
 
     @Autowired MockMvc mockMvc;
     @Autowired ProductRepository productRepository;
+    @MockitoBean ProductEventPublisher eventPublisher;   // lažni poštar
 
     @BeforeEach
     void cleanDatabase() {

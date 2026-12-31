@@ -6,12 +6,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import rs.jelena.mes.product_service.ProductServiceImpl;
 import rs.jelena.mes.product_service.entity.ProductEntity;
 import rs.jelena.mes.product_service.exception.ProductNotFoundException;
+import rs.jelena.mes.product_service.messaging.ProductEventPublisher;
 import rs.jelena.mes.product_service.model.Product;
 import rs.jelena.mes.product_service.model.ProductRequest;
 import rs.jelena.mes.product_service.repository.ProductRepository;
-import rs.jelena.mes.product_service.ProductServiceImpl;
 
 import java.util.Optional;
 
@@ -22,9 +23,9 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class ProductServiceImplTest {
 
-    @Mock ProductRepository productRepository;   // lažni
-    @InjectMocks
-    ProductServiceImpl service;     // pravi
+    @Mock ProductRepository productRepository;      // lažna baza
+    @Mock ProductEventPublisher eventPublisher;     // lažni poštar
+    @InjectMocks ProductServiceImpl service;        // pravi, dobija lažne
 
     @Test
     void existingProductIsReturned() {
@@ -46,7 +47,7 @@ class ProductServiceImplTest {
     }
 
     @Test
-    void updateChangesCycleTime() {
+    void updateChangesCycleTimeAndSendsMessage() {
         ProductEntity entity = new ProductEntity("Osovina", 30);
         ReflectionTestUtils.setField(entity, "id", 1);
         when(productRepository.findById(1)).thenReturn(Optional.of(entity));
@@ -55,6 +56,7 @@ class ProductServiceImplTest {
         Product result = service.updateProduct(1, new ProductRequest("Osovina", 25));
 
         assertEquals(25, result.cycleTimeSeconds());
+        verify(eventPublisher).productUpdated(entity);              // novo: poslao je pismo
     }
 
     @Test
@@ -64,6 +66,6 @@ class ProductServiceImplTest {
         assertThrows(ProductNotFoundException.class, () -> service.deleteProduct(999));
 
         verify(productRepository, never()).delete(any());
+        verify(eventPublisher, never()).productDeleted(any());      // novo: nema brisanja, nema pisma
     }
 }
-
