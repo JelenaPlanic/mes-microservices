@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: machine-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=MachineDb;encrypt=true;trustServerCertificate=true
+    username: machine_app
+    password: ${MACHINE_DB_PASSWORD}
+
+
+server:
+  port: 7003
