@@ -16,6 +16,10 @@ spring:
               uri: lb://work-order-service
               predicates:
                 - Path=/work-orders/**
+            - id: machine-service
+              uri: lb://machine-service
+              predicates:
+                - Path=/machines/**
 
 server:
   port: 8080
