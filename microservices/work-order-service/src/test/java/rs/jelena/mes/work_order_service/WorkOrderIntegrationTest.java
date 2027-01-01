@@ -62,7 +62,7 @@ class WorkOrderIntegrationTest {
 
         mockMvc.perform(post("/work-orders")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"productId\":1,\"quantity\":10}"))
+                        .content("{\"productId\":1,\"quantity\":10,\"machineId\":1}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.plannedTimeSeconds").value(300));
 
@@ -72,7 +72,7 @@ class WorkOrderIntegrationTest {
     @Test
     void startChangesStatusInDatabase() throws Exception {
         when(productClient.getProduct(1)).thenReturn(new ProductDto(1, "Osovina", 30));
-        WorkOrderEntity order = workOrderRepository.save(new WorkOrderEntity(1, 10));
+        WorkOrderEntity order = workOrderRepository.save(new WorkOrderEntity(1, 10, 1));
 
         mockMvc.perform(put("/work-orders/" + order.getId() + "/start"))
                 .andExpect(status().isOk());

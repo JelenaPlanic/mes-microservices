@@ -35,7 +35,8 @@ public class WorkOrderServiceImpl implements WorkOrderService{
     @Override
     public WorkOrder createWorkOrder(WorkOrderRequest request) {
        ProductDto product = productClient.getProduct(request.productId()); // REST call
-         WorkOrderEntity saved = workOrderRepository.save(new WorkOrderEntity(request.productId(), request.quantity()));
+         WorkOrderEntity saved = workOrderRepository.save(new WorkOrderEntity(request.productId(), request.quantity(),
+                 request.machineId()));
         return toWorkOrder(saved, product);
     }
 
@@ -81,7 +82,7 @@ public class WorkOrderServiceImpl implements WorkOrderService{
     private  WorkOrder toWorkOrder(WorkOrderEntity entity, ProductDto productDto){
         int plannedTime = entity.getQuantity() * productDto.cycleTimeSeconds();
         WorkOrder workOrder = new WorkOrder(entity.getId(), entity.getProductId(), productDto.name(), entity.getQuantity(),
-                plannedTime, entity.getStatus());
+                plannedTime,entity.getMachineId(), entity.getStatus());
         return workOrder;
     }
 

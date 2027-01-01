@@ -7,5 +7,6 @@ public record WorkOrder(
         String productName,
         int quantity,
         int plannedTimeSeconds, // quantity x cycleTimeSeconds
+        Integer machineId,
         WorkOrderStatus status) {
 }

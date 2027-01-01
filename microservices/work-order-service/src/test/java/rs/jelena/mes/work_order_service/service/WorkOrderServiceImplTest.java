@@ -31,12 +31,12 @@ class WorkOrderServiceImplTest {
 
     @Test
     void createCalculatesPlannedTime() {
-        WorkOrderEntity saved = new WorkOrderEntity(1, 200);
-        ReflectionTestUtils.setField(saved, "id", 1);   // baze nema, pa broj dajemo mi
+        WorkOrderEntity saved = new WorkOrderEntity(1, 200,1);
+        ReflectionTestUtils.setField(saved, "id", 1);
         when(productClient.getProduct(1)).thenReturn(new ProductDto(1, "Vođica", 45));
         when(workOrderRepository.save(any())).thenReturn(saved);
 
-        WorkOrder result = service.createWorkOrder(new WorkOrderRequest(1, 200));
+        WorkOrder result = service.createWorkOrder(new WorkOrderRequest(1, 200,1));
 
         assertEquals(9000, result.plannedTimeSeconds());   // 200 x 45
         assertEquals("Vođica", result.productName());
@@ -47,7 +47,7 @@ class WorkOrderServiceImplTest {
         when(productClient.getProduct(999)).thenThrow(new ProductNotFoundException(999));
 
         assertThrows(ProductNotFoundException.class,
-                () -> service.createWorkOrder(new WorkOrderRequest(999, 10)));
+                () -> service.createWorkOrder(new WorkOrderRequest(999, 10,1)));
 
         verify(workOrderRepository, never()).save(any());   // u bazu ništa nije otišlo
     }
@@ -59,9 +59,9 @@ class WorkOrderServiceImplTest {
         assertThrows(WorkOrderNotFoundException.class, () -> service.getWorkOrder(999));
     }
 
-    @Test   // novo: ima kopiju, pa ne zove product-service
+    @Test   //ima kopiju, pa ne zove product-service
     void orderIsReadFromCopyWithoutCallingProductService() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 10);
+        WorkOrderEntity order = new WorkOrderEntity(1, 10,1);
         ReflectionTestUtils.setField(order, "id", 7);
         when(workOrderRepository.findById(7)).thenReturn(Optional.of(order));
         when(productCopyRepository.findById(1))
@@ -75,7 +75,7 @@ class WorkOrderServiceImplTest {
 
     @Test   // novo: nema kopije, pa pita product-service
     void productServiceIsCalledWhenCopyIsMissing() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 10);
+        WorkOrderEntity order = new WorkOrderEntity(1, 10,1);
         ReflectionTestUtils.setField(order, "id", 7);
         when(workOrderRepository.findById(7)).thenReturn(Optional.of(order));
         when(productCopyRepository.findById(1)).thenReturn(Optional.empty());

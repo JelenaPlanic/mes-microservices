@@ -6,5 +6,7 @@ public record WorkOrderRequest(
         @Positive(message = "Proizvod je obavezan")
         int productId,
         @Positive(message = "Količina mora biti veća od 0")
-        int quantity) {
+        int quantity,
+        @Positive(message = "Mašina je obavezna")
+        int machineId) {
 }

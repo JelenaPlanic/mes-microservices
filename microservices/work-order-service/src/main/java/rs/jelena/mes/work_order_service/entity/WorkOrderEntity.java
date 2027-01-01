@@ -17,15 +17,19 @@ public class WorkOrderEntity {
     @Column(nullable = false)
     private int quantity;
 
+    @Column
+    private Integer machineId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private WorkOrderStatus status;
 
     protected WorkOrderEntity(){}
 
-    public WorkOrderEntity(int productId, int quantity){
+    public WorkOrderEntity(int productId, int quantity, Integer machineId){
         this.productId = productId;
         this.quantity = quantity;
+        this.machineId = machineId;
         this.status = WorkOrderStatus.PLANNED;
     }
 
@@ -33,6 +37,7 @@ public class WorkOrderEntity {
     public int getProductId() { return productId; }
     public int getQuantity() { return quantity; }
     public WorkOrderStatus getStatus() { return status; }
+    public Integer getMachineId() { return machineId; }
 
     public void start(){
         if(status != WorkOrderStatus.PLANNED){

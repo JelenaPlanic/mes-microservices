@@ -9,14 +9,14 @@ class WorkOrderEntityTest {
 
     @Test
     void newOrderIsPlanned() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 100);
+        WorkOrderEntity order = new WorkOrderEntity(1,100,1);
 
         assertEquals(WorkOrderStatus.PLANNED, order.getStatus());
     }
 
     @Test
     void plannedOrderCanBeStarted() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 100);   // pripremi
+        WorkOrderEntity order = new WorkOrderEntity(1,100,1);   // pripremi
 
         order.start();                                         // uradi
 
@@ -25,7 +25,7 @@ class WorkOrderEntityTest {
 
     @Test
     void startedOrderCannotBeStartedAgain() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 100);
+        WorkOrderEntity order = new WorkOrderEntity(1,100,1);
         order.start();
 
         assertThrows(IllegalStateException.class, () -> order.start());   // očekujemo grešku
@@ -33,7 +33,7 @@ class WorkOrderEntityTest {
 
     @Test
     void plannedOrderCannotBeCompleted() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 100);
+        WorkOrderEntity order = new WorkOrderEntity(1,100,1);
 
         assertThrows(IllegalStateException.class, () -> order.complete());
     }
@@ -41,7 +41,7 @@ class WorkOrderEntityTest {
     // tvoj test: planiran nalog može da se otkaže
     @Test
     void plannedOrderCanBeCancelled() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 100);
+        WorkOrderEntity order = new WorkOrderEntity(1,100,1);
 
         order.cancel();
 
@@ -51,7 +51,7 @@ class WorkOrderEntityTest {
     // završen nalog ne može da se otkaže
     @Test
     void completedOrderCannotBeCancelled() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 100);
+        WorkOrderEntity order = new WorkOrderEntity(1,100,1);
         order.start();
         order.complete();      // sada je COMPLETED
 
@@ -61,7 +61,7 @@ class WorkOrderEntityTest {
     // otkazan nalog ne može opet da se otkaže
     @Test
     void cancelledOrderCannotBeCancelledAgain() {
-        WorkOrderEntity order = new WorkOrderEntity(1, 100);
+        WorkOrderEntity order = new WorkOrderEntity(1,100,1);
         order.cancel();        // sada je CANCELLED
 
         assertThrows(IllegalStateException.class, () -> order.cancel());
