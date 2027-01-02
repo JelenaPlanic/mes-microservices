@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 public class RabbitConfig {
 
     public static final String PRODUCT_QUEUE = "work-order-service.products";
+    public  static  final String WORK_ORDER_EXCHANGE = "work-orders";
 
     @Bean
     Queue productQueue(){
@@ -34,7 +35,10 @@ public class RabbitConfig {
         return new JacksonJsonMessageConverter();
     }
 
-
+    @Bean
+    TopicExchange workOrderExchange(){
+        return new TopicExchange(WORK_ORDER_EXCHANGE);
+    }
 
 
 

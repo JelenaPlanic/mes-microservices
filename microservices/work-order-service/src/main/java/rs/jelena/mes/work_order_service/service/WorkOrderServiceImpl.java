@@ -4,9 +4,11 @@ import org.springframework.stereotype.Service;
 import rs.jelena.mes.work_order_service.client.ProductClient;
 import rs.jelena.mes.work_order_service.entity.WorkOrderEntity;
 import rs.jelena.mes.work_order_service.exception.WorkOrderNotFoundException;
+import rs.jelena.mes.work_order_service.messaging.WorkOrderEventPublisher;
 import rs.jelena.mes.work_order_service.model.ProductDto;
 import rs.jelena.mes.work_order_service.model.WorkOrder;
 import rs.jelena.mes.work_order_service.model.WorkOrderRequest;
+import rs.jelena.mes.work_order_service.model.WorkOrderStatus;
 import rs.jelena.mes.work_order_service.repository.ProductCopyRepository;
 import rs.jelena.mes.work_order_service.repository.WorkOrderRepository;
 
@@ -18,13 +20,16 @@ public class WorkOrderServiceImpl implements WorkOrderService{
     private final ProductClient productClient;
     private final WorkOrderRepository workOrderRepository;
     private final ProductCopyRepository productCopyRepository;
+    private final WorkOrderEventPublisher eventPublisher;
 
     public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository,
                                 ProductClient productClient,
-                                ProductCopyRepository productCopyRepository){
+                                ProductCopyRepository productCopyRepository,
+                                WorkOrderEventPublisher eventPublisher){
         this.workOrderRepository = workOrderRepository;
         this.productClient = productClient;
         this.productCopyRepository = productCopyRepository;
+        this.eventPublisher = eventPublisher;
     }
     @Override
     public WorkOrder getWorkOrder(int workOrderId) {
@@ -56,6 +61,7 @@ public class WorkOrderServiceImpl implements WorkOrderService{
         entity.start();
 
         WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
+        eventPublisher.workOrderStarted(saved);
         return toWorkOrder(entity, product);
     }
 
@@ -66,6 +72,7 @@ public class WorkOrderServiceImpl implements WorkOrderService{
         entity.complete();
 
         WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
+        eventPublisher.workOrderCompleted(saved);
         return toWorkOrder(entity, product);
     }
 
@@ -73,9 +80,13 @@ public class WorkOrderServiceImpl implements WorkOrderService{
     public WorkOrder cancelWorkOrder(int workOrderId) {
         WorkOrderEntity entity = findEntity(workOrderId);
         ProductDto product = findProduct(entity.getProductId());
+        boolean wasRunning = entity.getStatus() == WorkOrderStatus.IN_PROGRESS;
         entity.cancel();
 
         WorkOrderEntity saved = workOrderRepository.save(entity); //UPDATE
+        if(wasRunning){
+            eventPublisher.workOrderCancelled(saved);
+        }
         return toWorkOrder(entity, product);
     }
 
