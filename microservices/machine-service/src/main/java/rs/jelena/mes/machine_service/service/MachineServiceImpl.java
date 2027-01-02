@@ -5,7 +5,6 @@ import rs.jelena.mes.machine_service.entity.MachineEntity;
 import rs.jelena.mes.machine_service.exception.MachineNotFoundException;
 import rs.jelena.mes.machine_service.model.Machine;
 import rs.jelena.mes.machine_service.model.MachineRequest;
-import rs.jelena.mes.machine_service.model.MachineStatus;
 import rs.jelena.mes.machine_service.repository.MachineRepository;
 
 import java.util.List;
