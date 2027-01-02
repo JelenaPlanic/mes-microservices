@@ -30,5 +30,11 @@ public class MachineEntity {
     public String getName() { return name; }
     public MachineStatus getStatus() { return status; }
 
+    public void startWorking(){
+        this.status = MachineStatus.RUNNING;
+    }
 
+    public void release(){
+        this.status = MachineStatus.AVAILABLE;
+    }
 }
